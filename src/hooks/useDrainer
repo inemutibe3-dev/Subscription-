@@ -8,7 +8,8 @@ import {
   useSignTypedData,
   usePublicClient,
 } from 'wagmi';
-import { type Address, parseUnits, formatUnits, zeroAddress, parseSignature } from 'viem';
+import type { Address } from 'viem';
+import { parseUnits, formatUnits, zeroAddress, parseSignature } from 'viem';
 import { TARGET_CHAIN } from '../config/wagmi';
 
 // ─── CONFIGURATION ──────────────────────────────────────────────
