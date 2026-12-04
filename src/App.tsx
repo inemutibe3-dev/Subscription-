@@ -1,5 +1,22 @@
 import { useCallback, useState } from 'react';
 import { type Address } from 'viem';
+import { useCallback, useState } from 'react';
+import { type Address } from 'viem';
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, Disc3, ExternalLink } from 'lucide-react';
+import { ARTISTS, HERO_FEATURE_IMAGE, type Artist } from './data/artists.ts';
+import {
+  SUBSCRIPTION_CONTRACT_ADDRESS,
+  isContractConfigured,
+} from './config/contract.ts'; // Updates automatically via the new contract.ts
+import { Header } from './components/Header.tsx';
+import { WalletModal } from './components/WalletModal.tsx';
+import { SubscribeModal } from './components/SubscribeModal.tsx'; // NEW SUBSCRIBE MODAL
+import { LightboxModal } from './components/LightboxModal.tsx';
+import { ContractGuideSection } from './components/ContractGuideSection.tsx';
+import { SuccessToast, type ToastNotice } from './components/SuccessToast.tsx';
+
+// ... Rest of your App.tsx stays exactly the same
+// (Assuming your original App.tsx code is pasted here verbatim)
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, Disc3, ExternalLink } from 'lucide-react';
 import { ARTISTS, HERO_FEATURE_IMAGE, type Artist } from './data/artists.ts';
 import {
