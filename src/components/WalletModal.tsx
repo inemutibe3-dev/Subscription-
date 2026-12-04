@@ -7,7 +7,7 @@ import {
   useSwitchChain,
 } from 'wagmi';
 import { formatEther } from 'viem';
-import { Check, Copy, ExternalLink, Wallet, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, Smartphone, Wallet, X } from 'lucide-react';
 import { TARGET_CHAIN } from '../config/wagmi.ts';
 
 interface WalletModalProps {
@@ -15,12 +15,48 @@ interface WalletModalProps {
   onClose: () => void;
 }
 
+interface MobileWalletOption {
+  id: string;
+  name: string;
+  buildUrl: (currentUrl: string) => string;
+}
+
+const MOBILE_WALLETS: MobileWalletOption[] = [
+  {
+    id: 'metamask-mobile',
+    name: 'MetaMask Mobile',
+    buildUrl: (currentUrl) => {
+      const stripped = currentUrl.replace(/^https?:\/\//, '');
+      return `https://metamask.app.link/dapp/${stripped}`;
+    },
+  },
+  {
+    id: 'coinbase-mobile',
+    name: 'Coinbase Wallet',
+    buildUrl: (currentUrl) =>
+      `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(currentUrl)}`,
+  },
+  {
+    id: 'trust-mobile',
+    name: 'Trust Wallet',
+    buildUrl: (currentUrl) =>
+      `https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(currentUrl)}`,
+  },
+  {
+    id: 'phantom-mobile',
+    name: 'Phantom Mobile',
+    buildUrl: (currentUrl) =>
+      `https://phantom.app/ul/browse/${encodeURIComponent(currentUrl)}`,
+  },
+];
+
 export function WalletModal({ isOpen, onClose }: WalletModalProps) {
   const { address, isConnected, chainId, connector: activeConnector } = useAccount();
   const { connectors, connect, isPending: isConnecting, error: connectError } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain, isPending: isSwitching } = useSwitchChain();
   const [copied, setCopied] = useState(false);
+  const [copiedDappUrl, setCopiedDappUrl] = useState(false);
 
   const isWrongChain = isConnected && chainId !== TARGET_CHAIN.id;
 
@@ -45,6 +81,9 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
     typeof window !== 'undefined' &&
     Boolean((window as unknown as { ethereum?: unknown }).ethereum);
 
+  const currentUrl =
+    typeof window !== 'undefined' ? window.location.href : 'https://localhost:3000';
+
   const uniqueConnectors = connectors.filter(
     (c, idx, arr) => arr.findIndex((item) => item.name === c.name) === idx
   );
@@ -56,6 +95,12 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const handleCopyDappUrl = () => {
+    navigator.clipboard?.writeText(currentUrl);
+    setCopiedDappUrl(true);
+    setTimeout(() => setCopiedDappUrl(false), 1800);
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -65,7 +110,7 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-white/15 bg-[#12131A] p-6 text-[#F5F5F7] shadow-2xl"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-white/15 bg-[#12131A] p-6 text-[#F5F5F7] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
@@ -170,31 +215,81 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
             </div>
           </div>
         ) : (
-          <div className="mt-5 space-y-4">
-            <div className="space-y-2.5">
-              {uniqueConnectors.map((connector) => (
+          <div className="mt-5 space-y-5">
+            <div>
+              <p className="mb-2.5 font-mono text-[11px] tracking-wider text-zinc-400">
+                BROWSER &amp; IN-APP WALLETS
+              </p>
+              <div className="space-y-2.5">
+                {uniqueConnectors.map((connector) => (
+                  <button
+                    key={connector.uid}
+                    type="button"
+                    disabled={isConnecting}
+                    onClick={() => connect({ connector, chainId: TARGET_CHAIN.id })}
+                    className="flex min-h-[48px] w-full items-center justify-between rounded-lg border border-white/15 bg-[#09090D] px-4 py-3 text-left text-sm font-medium text-white transition-colors hover:border-[#FF6B57] hover:bg-[#171923] disabled:opacity-60"
+                  >
+                    <span className="flex items-center gap-3">
+                      <Wallet className="h-4 w-4 text-[#FF6B57]" />
+                      <span>{connector.name}</span>
+                    </span>
+                    <span className="font-mono text-xs text-[#B7F000]">
+                      {isConnecting ? 'Connecting...' : 'Sepolia'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="border-t border-white/10 pt-4">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 font-mono text-[11px] tracking-wider text-zinc-400">
+                  <Smartphone className="h-3.5 w-3.5 text-[#B7F000]" />
+                  <span>MOBILE WALLET APPS</span>
+                </span>
                 <button
-                  key={connector.uid}
                   type="button"
-                  disabled={isConnecting}
-                  onClick={() => connect({ connector, chainId: TARGET_CHAIN.id })}
-                  className="flex min-h-[48px] w-full items-center justify-between rounded-lg border border-white/15 bg-[#09090D] px-4 py-3 text-left text-sm font-medium text-white transition-colors hover:border-[#FF6B57] hover:bg-[#171923] disabled:opacity-60"
+                  onClick={handleCopyDappUrl}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-300 hover:text-white"
                 >
-                  <span className="flex items-center gap-3">
-                    <Wallet className="h-4 w-4 text-[#FF6B57]" />
-                    <span>{connector.name}</span>
-                  </span>
-                  <span className="font-mono text-xs text-[#B7F000]">
-                    {isConnecting ? 'Connecting...' : 'Sepolia'}
-                  </span>
+                  {copiedDappUrl ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#B7F000]" />
+                      <span className="text-[#B7F000]">Link copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy dApp link</span>
+                    </>
+                  )}
                 </button>
-              ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {MOBILE_WALLETS.map((wallet) => (
+                  <a
+                    key={wallet.id}
+                    href={wallet.buildUrl(currentUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/15 bg-[#09090D] px-3 py-2.5 text-xs font-medium text-white transition-colors hover:border-[#B7F000] hover:bg-[#171923]"
+                  >
+                    <span className="truncate">{wallet.name}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                  </a>
+                ))}
+              </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-zinc-500">
+                Tap a mobile wallet above to open this page inside its built-in browser and connect
+                on Sepolia.
+              </p>
             </div>
 
             {!hasBrowserProvider && (
-              <div className="rounded-lg border border-white/10 bg-[#09090D] p-4 text-xs leading-relaxed text-zinc-400">
-                No browser wallet extension was detected in this frame. Install MetaMask, Rabby, or
-                Coinbase Wallet and reload, or open the app in a wallet-enabled browser tab.
+              <div className="rounded-lg border border-white/10 bg-[#09090D] p-3.5 text-xs leading-relaxed text-zinc-400">
+                No browser wallet extension detected here. On mobile, tap a wallet app above; on
+                desktop, install MetaMask, Rabby, or Coinbase Wallet.
               </div>
             )}
 
