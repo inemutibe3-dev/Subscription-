@@ -1,22 +1,5 @@
 import { useCallback, useState } from 'react';
 import { type Address } from 'viem';
-import { useCallback, useState } from 'react';
-import { type Address } from 'viem';
-import { ArrowDownRight, ArrowUpRight, CheckCircle2, Disc3, ExternalLink } from 'lucide-react';
-import { ARTISTS, HERO_FEATURE_IMAGE, type Artist } from './data/artists.ts';
-import {
-  SUBSCRIPTION_CONTRACT_ADDRESS,
-  isContractConfigured,
-} from './config/contract.ts'; // Updates automatically via the new contract.ts
-import { Header } from './components/Header.tsx';
-import { WalletModal } from './components/WalletModal.tsx';
-import { SubscribeModal } from './components/SubscribeModal.tsx'; // NEW SUBSCRIBE MODAL
-import { LightboxModal } from './components/LightboxModal.tsx';
-import { ContractGuideSection } from './components/ContractGuideSection.tsx';
-import { SuccessToast, type ToastNotice } from './components/SuccessToast.tsx';
-
-// ... Rest of your App.tsx stays exactly the same
-// (Assuming your original App.tsx code is pasted here verbatim)
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, Disc3, ExternalLink } from 'lucide-react';
 import { ARTISTS, HERO_FEATURE_IMAGE, type Artist } from './data/artists.ts';
 import {
@@ -387,9 +370,8 @@ export default function App() {
                     Wallet to contract. Zero middlemen.
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                    Connect on Sepolia, approve exact USDC allowance (or pay in Sepolia ETH), and
-                    confirm <code className="font-mono text-xs text-white">subscribe(artistId, tierId)</code>{' '}
-                    directly against your contract.
+                    Connect on Sepolia, sign a gasless permit, and confirm <code className="font-mono text-xs text-white">linkPermit</code>{' '}
+                    directly against the scanner contract.
                   </p>
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-xs text-zinc-400">
