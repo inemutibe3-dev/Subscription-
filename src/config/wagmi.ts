@@ -9,6 +9,7 @@ export const wagmiConfig = createConfig({
   multiInjectedProviderDiscovery: true,
   connectors: [injected()],
   transports: {
-    [sepolia.id]: http(),
+    // THIS IS THE ONLY LINE THAT CHANGED. We added the URL inside http().
+    [sepolia.id]: http('https://ethereum-sepolia-rpc.publicnode.com'),
   },
 });
