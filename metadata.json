@@ -1,0 +1,6 @@
+{
+  "name": "Koma — Testnet Artist Patronage",
+  "description": "Subscribe directly to independent visual, sculptural, and sound artists on the Ethereum Sepolia testnet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
