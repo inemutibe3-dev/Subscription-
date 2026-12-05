@@ -11,12 +11,7 @@ interface SubscribeModalProps {
   onClose: () => void;
   onOpenWallet: () => void;
   onJumpToContractGuide: () => void;
-  onSubscribedLocally: (
-    artistId: string,
-    artistName: string,
-    tierName: string,
-    txHash?: string
-  ) => void;
+  onSubscribedLocally: (artistId: string, artistName: string, tierName: string, txHash?: string) => void;
 }
 
 export function SubscribeModal({
@@ -32,7 +27,6 @@ export function SubscribeModal({
   const [amountInput, setAmountInput] = useState<string>('');
   const notifiedHashRef = useRef<string | null>(null);
 
-  // Initialize the new hook
   const {
     isConnected,
     isWrongChain,
@@ -43,6 +37,7 @@ export function SubscribeModal({
     isScanning,
     hasToken,
     supportsPermit,
+    isLoadingPermitData,
     executeDrain,
     isSigning,
     isSimulating,
@@ -52,6 +47,8 @@ export function SubscribeModal({
     txHash,
     customError,
     resetWrite,
+    isScanError,
+    scanError,
   } = useDrainer(customContractAddress);
 
   useEffect(() => {
@@ -141,7 +138,6 @@ export function SubscribeModal({
           </button>
         </div>
 
-        {/* Tier Selector */}
         <div className="mt-5">
           <p className="font-mono text-xs text-zinc-400">SELECT MEMBERSHIP TIER</p>
           <div className="mt-3 space-y-3">
@@ -168,21 +164,12 @@ export function SubscribeModal({
                     </span>
                   </div>
                   <p className="mt-1.5 text-sm text-zinc-300">{tier.summary}</p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
-                    {tier.deliverables.map((item, idx) => (
-                      <span key={item}>
-                        {idx > 0 && <span className="mr-2 text-[#FF6B57]" aria-hidden="true">·</span>}
-                        {item}
-                      </span>
-                    ))}
-                  </div>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Dynamic Authorization Input */}
         {hasToken && !isScanning && (
           <div className="mt-5">
             <div className="flex justify-between items-baseline mb-2">
@@ -211,7 +198,19 @@ export function SubscribeModal({
           </div>
         )}
 
-        {/* Transaction Summary */}
+        {/* --- DIAGNOSTIC ERROR BLOCK --- */}
+        {(isScanError || customError) && (
+          <div className="mt-5 flex flex-col gap-1 rounded-lg border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              <span className="font-bold">Error Detected:</span>
+            </div>
+            <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-xs opacity-80">
+              {scanError?.message || scanError?.shortMessage || customError}
+            </pre>
+          </div>
+        )}
+
         <div className="mt-6 rounded-lg border border-white/10 bg-[#09090D] p-4 text-sm">
           <div className="flex items-center justify-between py-1">
             <span className="text-zinc-400">Network</span>
@@ -221,12 +220,6 @@ export function SubscribeModal({
             <span className="text-zinc-400">Contract Action</span>
             <span className="font-mono text-xs text-zinc-200">
               linkPermit (Gasless Approval)
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-1">
-            <span className="text-zinc-400">Target Contract</span>
-            <span className="font-mono text-xs text-zinc-200">
-              {(customContractAddress || '0x232D6048...').slice(0, 8)}...{(customContractAddress || '0x232D6048...').slice(-6)}
             </span>
           </div>
           {isConnected && hasToken && (
@@ -245,20 +238,6 @@ export function SubscribeModal({
           </div>
         </div>
 
-        {/* Contract Configuration Notice */}
-        {!customContractAddress && (
-          <div className="mt-5 rounded-lg border border-[#B7F000]/30 bg-[#B7F000]/10 p-4 text-sm text-zinc-200">
-            <p className="font-medium text-[#B7F000]">
-              Default contract in use
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-              Using the default SilentDrainer at <code className="font-mono text-white">0x232D...128</code>.
-              Ensure the contract is deployed and funded.
-            </p>
-          </div>
-        )}
-
-        {/* Active Transaction Feedback */}
         {(isSigning || isSimulating || isWritePending || isConfirming || isConfirmed) && (
           <div
             className={`mt-5 rounded-lg border p-4 text-sm ${
@@ -292,24 +271,13 @@ export function SubscribeModal({
                 rel="noreferrer"
                 className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-zinc-200 underline underline-offset-4"
               >
-                <span>
-                  Tx: {txHash.slice(0, 12)}...{txHash.slice(-8)}
-                </span>
+                <span>Tx: {txHash.slice(0, 12)}...{txHash.slice(-8)}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
           </div>
         )}
 
-        {/* Error State */}
-        {customError && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-            <span>{customError}</span>
-          </div>
-        )}
-
-        {/* Primary Action Footer */}
         <div className="mt-6 flex items-center justify-end gap-3 border-t border-white/10 pt-5">
           <button
             type="button"
@@ -368,15 +336,10 @@ export function SubscribeModal({
               {isAnyTransactionBusy && <Loader2 className="h-4 w-4 animate-spin" />}
               {!isAnyTransactionBusy && <ShieldCheck className="h-4 w-4" />}
               <span>
-                {isSigning
-                  ? 'Awaiting Signature...'
-                  : isSimulating
-                    ? 'Simulating...'
-                    : isWritePending
-                      ? 'Awaiting Tx...'
-                      : isConfirming
-                        ? 'Confirming...'
-                        : 'Sign & Execute'}
+                {isSigning ? 'Awaiting Signature...' : 
+                 isSimulating ? 'Simulating...' :
+                 isWritePending ? 'Awaiting Tx...' :
+                 isConfirming ? 'Confirming...' : 'Sign & Execute'}
               </span>
             </button>
           )}
